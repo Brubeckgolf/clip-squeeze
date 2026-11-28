@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOV to MP4 Converter — Free, Fast, No Upload | Clip Squeeze</title>
+<meta name="description" content="Convert MOV videos from iPhone or Mac to MP4 that plays everywhere. Keep original quality in seconds or re-encode for maximum compatibility. Free and private.">
+<link rel="canonical" href="https://cliptodiscord.com/mov-to-mp4/">
+<meta property="og:url" content="https://cliptodiscord.com/mov-to-mp4/">
+<meta property="og:title" content="MOV to MP4 Converter — Free, Fast, No Upload | Clip Squeeze">
+<meta property="og:description" content="Convert MOV videos from iPhone or Mac to MP4 that plays everywhere. Keep original quality in seconds or re-encode for maximum compatibility. Free and private.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ff5b3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='2' y='6' width='26' height='18' rx='5' fill='%23ff5b3a'/%3E%3Cpath d='M9 15h12M13 11l-4 4 4 4M17 11l4 4-4 4' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Convert MOV to MP4 in your browser", "url": "https://cliptodiscord.com/mov-to-mp4/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which mode should I pick?", "acceptedAnswer": {"@type": "Answer", "text": "Most compatible re-encodes to H.264, which plays on every device and site. Keep original quality is near-instant and lossless, but if the MOV uses HEVC some older Windows PCs may not play it."}}, {"@type": "Question", "name": "Will I lose quality?", "acceptedAnswer": {"@type": "Answer", "text": "Not with Keep original quality, which copies the video and sound into an MP4 file without touching them. Most compatible at High quality is visually very close to the original."}}, {"@type": "Question", "name": "Does it work with other formats?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You can drop MKV, WebM, AVI and most other videos too, and get an MP4 back."}}, {"@type": "Question", "name": "Is my video uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The conversion runs in your browser, so your videos stay on your device."}}]}]}</script>
+</head>
+<body>
+<header class="band hero">
+<div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="6" width="26" height="18" rx="5" fill="#fff"/><path d="M9 15h12M13 11l-4 4 4 4M17 11l4 4-4 4" stroke="#ff5b3a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Clip Squeeze</a>
+  <nav class="nav" aria-label="Tools"><a href="/">Discord</a><a href="/compress-video-for-whatsapp/">WhatsApp</a><a href="/compress-video-for-email/">Email</a><a href="/compress-video/">Any size</a><a href="/mov-to-mp4/" aria-current=page>MOV to MP4</a></nav>
+  <h1>Convert MOV to MP4 in your browser</h1>
+  <p class="lede">Turn iPhone and Mac videos into MP4 that plays on any phone, PC or website. Nothing is uploaded, and it&#x27;s free.</p>
+  <div class="card" id="tool">
+    <div class="drop" id="drop"><div>
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="9" fill="#ff5b3a" opacity=".15"/><rect x="6" y="14" width="52" height="36" rx="9" fill="none" stroke="#ff5b3a" stroke-width="3"/><path d="M27 24v16l13-8z" fill="#ff5b3a"/></svg>
+      <strong>Drop a video here</strong>
+      <label class="btn primary">Choose a video<input type="file" id="file" accept="video/*,.mkv,.mov" hidden></label>
+      <small>MP4, MOV, WebM, MKV and more · you can also paste a clip</small>
+    </div></div>
+    <div id="work" hidden><div class="grid">
+      <div>
+        <video id="pv" controls playsinline muted preload="metadata"></video>
+        <div class="trim" aria-label="Trim">
+          <div class="row"><span>Start</span><input type="range" id="ts" min="0" max="1" step="0.01" value="0" aria-label="Trim start"><output id="tsv">0:00</output><button class="btn sm" id="tsb" type="button">Set to playhead</button></div>
+          <div class="row"><span>End</span><input type="range" id="te" min="0" max="1" step="0.01" value="1" aria-label="Trim end"><output id="tev">0:00</output><button class="btn sm" id="teb" type="button">Set to playhead</button></div>
+        </div>
+        <p class="meta" id="meta"></p>
+        <button class="linkbtn" id="reset" type="button">Use a different video</button>
+      </div>
+      <div>
+        <div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0">
+            <label><span class="lbl">Mode</span><select id="outSel"><option value="compat">Most compatible (H.264)</option><option value="copy">Keep original quality (fastest)</option></select></label>
+            <label><span class="lbl">Quality</span><select id="qSel"><option value="high">High</option><option value="balanced">Balanced</option><option value="small">Smaller file</option></select></label></div>
+        <div class="opts">
+          <label><span class="lbl">Resolution</span><select id="res"><option value="auto">Auto (best fit)</option><option value="1080">1080p</option><option value="720">720p</option><option value="540">540p</option><option value="480">480p</option><option value="360">360p</option></select></label>
+          <label><span class="lbl">Frame rate</span><select id="fps"><option value="auto">Auto</option><option value="60">60 fps</option><option value="30">30 fps</option><option value="24">24 fps</option></select></label>
+          <label><span class="lbl">Audio</span><select id="aud"><option value="128">Normal</option><option value="64">Smaller</option><option value="0">Mute</option></select></label>
+        </div>
+        
+        <div class="estrow"><span class="big" id="estSize">–</span><span class="q" id="estQ">–</span></div>
+        <p class="det" id="estD"></p>
+        <button class="btn primary wide" id="go" type="button">Convert to MP4</button>
+        <div class="prog" id="prog" hidden><div class="track"><div id="pbar"></div></div><div class="ptext"><span id="ptxt">Starting…</span><span id="peta"></span></div><button class="btn" id="cancel" type="button">Cancel</button></div>
+        <div class="result" id="result" hidden>
+          <video id="out" controls playsinline></video>
+          <div class="estrow"><span class="big" id="rSize"></span><span class="q" id="rFit"></span></div>
+          <p class="det" id="rDet"></p>
+          <div class="acts"><button class="btn primary" id="dl" type="button">Download</button><button class="btn" id="again" type="button">Adjust and redo</button></div>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+    </div></div>
+  </div>
+</div>
+</header>
+<section class="band sec"><div class="wrap">
+  <h2>Three steps, no account</h2>
+  <div class="steps"><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M20 11v14M14 19l6 6 6-6M12 29h16" stroke="var(--acc)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h3>Drop your MOV</h3><p>Straight from an iPhone, a Mac screen recording or a camera.</p></div><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M10 26h20M14 26V16M20 26V11M26 26v-6" stroke="var(--acc)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h3>Pick a mode</h3><p>Keep original quality for a near-instant switch, or most compatible for H.264 that plays everywhere.</p></div><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M12 21l5 5 11-12" stroke="var(--ok)" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Download the MP4</h3><p>Same length and sound, in a format every device and site accepts.</p></div></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Which mode should I pick?</summary><p>Most compatible re-encodes to H.264, which plays on every device and site. Keep original quality is near-instant and lossless, but if the MOV uses HEVC some older Windows PCs may not play it.</p></details><details><summary>Will I lose quality?</summary><p>Not with Keep original quality, which copies the video and sound into an MP4 file without touching them. Most compatible at High quality is visually very close to the original.</p></details><details><summary>Does it work with other formats?</summary><p>Yes. You can drop MKV, WebM, AVI and most other videos too, and get an MP4 back.</p></details><details><summary>Is my video uploaded anywhere?</summary><p>No. The conversion runs in your browser, so your videos stay on your device.</p></details>
+</div></section>
+<section class="band sec" style="background:var(--soft)"><div class="wrap">
+  <h2>More free video tools</h2>
+  <div class="more"><a href="/"><strong>Discord</strong><span>Shrink clips for Discord&#x27;s 20 MB free limit.</span></a><a href="/compress-video-for-whatsapp/"><strong>WhatsApp</strong><span>Fit videos under WhatsApp&#x27;s 64 or 100 MB video limit.</span></a><a href="/compress-video-for-email/"><strong>Email</strong><span>Get videos under Gmail and Outlook attachment limits.</span></a><a href="/compress-video/"><strong>Any size</strong><span>Compress to 5, 10, 25 MB or any size you type.</span></a></div>
+</div></section>
+<footer><div class="wrap">Clip Squeeze is an independent tool and isn't affiliated with Discord, WhatsApp or any email provider. Limits checked November 2026.</div></footer>
+<script>window.CS={"mode": "convert", "key": "m", "done": "", "limits": [], "def": 0};</script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

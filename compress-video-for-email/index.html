@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compress Video for Email — Fit Gmail &amp; Outlook Limits | Clip Squeeze</title>
+<meta name="description" content="Shrink a video so it attaches to Gmail, Outlook, Yahoo or iCloud Mail without bouncing. Accounts for email encoding overhead. Free and private.">
+<link rel="canonical" href="https://cliptodiscord.com/compress-video-for-email/">
+<meta property="og:url" content="https://cliptodiscord.com/compress-video-for-email/">
+<meta property="og:title" content="Compress Video for Email — Fit Gmail &amp; Outlook Limits | Clip Squeeze">
+<meta property="og:description" content="Shrink a video so it attaches to Gmail, Outlook, Yahoo or iCloud Mail without bouncing. Accounts for email encoding overhead. Free and private.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ff5b3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='2' y='6' width='26' height='18' rx='5' fill='%23ff5b3a'/%3E%3Cpath d='M9 15h12M13 11l-4 4 4 4M17 11l4 4-4 4' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Shrink a video so it attaches to an email", "url": "https://cliptodiscord.com/compress-video-for-email/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does my 22 MB video bounce from Gmail when the limit is 25 MB?", "acceptedAnswer": {"@type": "Answer", "text": "Email converts attachments to text for sending, which makes them about 33% bigger. A 22 MB file becomes roughly 29 MB in transit, which is over the limit. This tool aims for about 18 MB for a 25 MB limit."}}, {"@type": "Question", "name": "Which limit should I choose?", "acceptedAnswer": {"@type": "Answer", "text": "Choose the limit of whichever service is lower, yours or the recipient's. If you're not sure, the 20 MB option fits everywhere."}}, {"@type": "Question", "name": "Is my video uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The compression happens inside your browser. The video never leaves your device until you attach it yourself."}}]}]}</script>
+</head>
+<body>
+<header class="band hero">
+<div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="6" width="26" height="18" rx="5" fill="#fff"/><path d="M9 15h12M13 11l-4 4 4 4M17 11l4 4-4 4" stroke="#ff5b3a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Clip Squeeze</a>
+  <nav class="nav" aria-label="Tools"><a href="/">Discord</a><a href="/compress-video-for-whatsapp/">WhatsApp</a><a href="/compress-video-for-email/" aria-current=page>Email</a><a href="/compress-video/">Any size</a><a href="/mov-to-mp4/">MOV to MP4</a></nav>
+  <h1>Shrink a video so it attaches to an email</h1>
+  <p class="lede">Pick your email service and get a file that actually goes through, with the hidden encoding overhead already accounted for.</p>
+  <div class="card" id="tool">
+    <div class="drop" id="drop"><div>
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="9" fill="#ff5b3a" opacity=".15"/><rect x="6" y="14" width="52" height="36" rx="9" fill="none" stroke="#ff5b3a" stroke-width="3"/><path d="M27 24v16l13-8z" fill="#ff5b3a"/></svg>
+      <strong>Drop a video here</strong>
+      <label class="btn primary">Choose a video<input type="file" id="file" accept="video/*,.mkv,.mov" hidden></label>
+      <small>MP4, MOV, WebM, MKV and more · you can also paste a clip</small>
+    </div></div>
+    <div id="work" hidden><div class="grid">
+      <div>
+        <video id="pv" controls playsinline muted preload="metadata"></video>
+        <div class="trim" aria-label="Trim">
+          <div class="row"><span>Start</span><input type="range" id="ts" min="0" max="1" step="0.01" value="0" aria-label="Trim start"><output id="tsv">0:00</output><button class="btn sm" id="tsb" type="button">Set to playhead</button></div>
+          <div class="row"><span>End</span><input type="range" id="te" min="0" max="1" step="0.01" value="1" aria-label="Trim end"><output id="tev">0:00</output><button class="btn sm" id="teb" type="button">Set to playhead</button></div>
+        </div>
+        <p class="meta" id="meta"></p>
+        <button class="linkbtn" id="reset" type="button">Use a different video</button>
+      </div>
+      <div>
+        <span class="lbl" id="limlbl">Email service</span>
+          <div class="chips" id="limits" role="group" aria-labelledby="limlbl"></div>
+        <div class="opts">
+          <label><span class="lbl">Resolution</span><select id="res"><option value="auto">Auto (best fit)</option><option value="1080">1080p</option><option value="720">720p</option><option value="540">540p</option><option value="480">480p</option><option value="360">360p</option></select></label>
+          <label><span class="lbl">Frame rate</span><select id="fps"><option value="auto">Auto</option><option value="60">60 fps</option><option value="30">30 fps</option><option value="24">24 fps</option></select></label>
+          <label><span class="lbl">Audio</span><select id="aud"><option value="128">Normal</option><option value="64">Smaller</option><option value="0">Mute</option></select></label>
+        </div>
+        <div class="gauge" aria-hidden="true"><div class="bar orig" id="gO"></div><div class="bar est" id="gE"></div><div class="lim" id="gL"><span id="gLt"></span></div></div>
+          <div class="legend"><span><i style="background:var(--acc)"></i>Original</span><span><i style="background:var(--ok)"></i>After squeeze</span><span><i style="background:var(--ink)"></i>Limit</span></div>
+        <div class="estrow"><span class="big" id="estSize">–</span><span class="q" id="estQ">–</span></div>
+        <p class="det" id="estD"></p>
+        <button class="btn primary wide" id="go" type="button">Compress</button>
+        <div class="prog" id="prog" hidden><div class="track"><div id="pbar"></div></div><div class="ptext"><span id="ptxt">Starting…</span><span id="peta"></span></div><button class="btn" id="cancel" type="button">Cancel</button></div>
+        <div class="result" id="result" hidden>
+          <video id="out" controls playsinline></video>
+          <div class="estrow"><span class="big" id="rSize"></span><span class="q" id="rFit"></span></div>
+          <p class="det" id="rDet"></p>
+          <div class="acts"><button class="btn primary" id="dl" type="button">Download</button><button class="btn" id="again" type="button">Adjust and redo</button></div>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+    </div></div>
+  </div>
+</div>
+</header>
+<section class="band sec"><div class="wrap">
+  <h2>Three steps, no account</h2>
+  <div class="steps"><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M20 11v14M14 19l6 6 6-6M12 29h16" stroke="var(--acc)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h3>Drop your video</h3><p>Any length. Trim it first if only part of it matters.</p></div><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M10 26h20M14 26V16M20 26V11M26 26v-6" stroke="var(--acc)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h3>Pick your email service</h3><p>Gmail, Outlook, Yahoo, iCloud or a Microsoft 365 work account.</p></div><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M12 21l5 5 11-12" stroke="var(--ok)" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Attach and send</h3><p>The file is sized to pass the limit even after email encoding adds its extra third.</p></div></div>
+</div></section>
+<section class="band sec" style="background:var(--soft)"><div class="wrap">
+  <h2>Email attachment limits</h2>
+  <table><thead><tr><th>Account or method</th><th class="n">Limit</th></tr></thead><tbody><tr><td>Gmail (personal)</td><td class="n">25 MB</td></tr><tr><td>Yahoo Mail</td><td class="n">25 MB</td></tr><tr><td>Outlook.com</td><td class="n">20 MB</td></tr><tr><td>iCloud Mail</td><td class="n">20 MB</td></tr><tr><td>Microsoft 365 work accounts</td><td class="n">35 MB (default)</td></tr></tbody></table>
+  <p class="note">Email encodes attachments in a way that adds about a third to their size, so a 25 MB limit really fits a file of about 18 MB. This tool aims for that real number.</p>
+</div></section>
+<section class="band sec"><div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>Why does my 22 MB video bounce from Gmail when the limit is 25 MB?</summary><p>Email converts attachments to text for sending, which makes them about 33% bigger. A 22 MB file becomes roughly 29 MB in transit, which is over the limit. This tool aims for about 18 MB for a 25 MB limit.</p></details><details><summary>Which limit should I choose?</summary><p>Choose the limit of whichever service is lower, yours or the recipient&#x27;s. If you&#x27;re not sure, the 20 MB option fits everywhere.</p></details><details><summary>Is my video uploaded anywhere?</summary><p>No. The compression happens inside your browser. The video never leaves your device until you attach it yourself.</p></details>
+</div></section>
+<section class="band sec" style="background:var(--soft)"><div class="wrap">
+  <h2>More free video tools</h2>
+  <div class="more"><a href="/"><strong>Discord</strong><span>Shrink clips for Discord&#x27;s 20 MB free limit.</span></a><a href="/compress-video-for-whatsapp/"><strong>WhatsApp</strong><span>Fit videos under WhatsApp&#x27;s 64 or 100 MB video limit.</span></a><a href="/compress-video/"><strong>Any size</strong><span>Compress to 5, 10, 25 MB or any size you type.</span></a><a href="/mov-to-mp4/"><strong>MOV to MP4</strong><span>Convert iPhone and Mac videos to MP4.</span></a></div>
+</div></section>
+<footer><div class="wrap">Clip Squeeze is an independent tool and isn't affiliated with Discord, WhatsApp or any email provider. Limits checked November 2026.</div></footer>
+<script>window.CS={"mode": "size", "key": "e", "factor": 0.68, "custom": false, "maxShort": 1080, "limits": [{"mb": 20, "s": "Outlook \u00b7 iCloud"}, {"mb": 25, "s": "Gmail \u00b7 Yahoo"}, {"mb": 35, "s": "Microsoft 365"}], "fitText": "Fits a {mb} MB email", "done": "Attach it to your email.", "def": 25};</script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
