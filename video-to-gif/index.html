@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video to GIF Maker — Discord Emoji &amp; Chat GIFs, Free | Clip Squeeze</title>
+<meta name="description" content="Turn any video clip into a GIF. One-tap presets for Discord animated emoji (128×128, under 256 KB) and chat. Free, no upload, no watermark.">
+<link rel="canonical" href="https://cliptodiscord.com/video-to-gif/">
+<meta property="og:url" content="https://cliptodiscord.com/video-to-gif/">
+<meta property="og:title" content="Video to GIF Maker — Discord Emoji &amp; Chat GIFs, Free | Clip Squeeze">
+<meta property="og:description" content="Turn any video clip into a GIF. One-tap presets for Discord animated emoji (128×128, under 256 KB) and chat. Free, no upload, no watermark.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ff5b3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='2' y='6' width='26' height='18' rx='5' fill='%23ff5b3a'/%3E%3Cpath d='M9 15h12M13 11l-4 4 4 4M17 11l4 4-4 4' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Turn any video clip into a GIF", "url": "https://cliptodiscord.com/video-to-gif/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I make an animated emoji for Discord?", "acceptedAnswer": {"@type": "Answer", "text": "Choose the Animated emoji preset, trim your clip to the key 1 to 3 seconds and press Make GIF. It crops to a 128\u00d7128 square and shrinks the GIF until it's under Discord's 256 KB emoji limit."}}, {"@type": "Question", "name": "Why is my GIF so much bigger than the video?", "acceptedAnswer": {"@type": "Answer", "text": "GIF is a very old format with no modern compression. Keeping clips short, around 480 pixels wide and 15 frames per second is the best balance of quality and size."}}, {"@type": "Question", "name": "What does dithering do?", "acceptedAnswer": {"@type": "Answer", "text": "It mixes the limited GIF colours into fine patterns so gradients look smooth. Turn it off for flat cartoons or screen recordings to get a smaller file."}}, {"@type": "Question", "name": "Is my video uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every frame is captured and encoded inside your browser."}}]}]}</script>
+</head>
+<body>
+<header class="band hero">
+<div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="6" width="26" height="18" rx="5" fill="#fff"/><path d="M9 15h12M13 11l-4 4 4 4M17 11l4 4-4 4" stroke="#ff5b3a" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Clip Squeeze</a>
+  <nav class="nav" aria-label="Tools"><a href="/">Discord</a><a href="/compress-video-for-whatsapp/">WhatsApp</a><a href="/compress-video-for-email/">Email</a><a href="/compress-video/">Any size</a><a href="/mov-to-mp4/">MOV to MP4</a><a href="/video-to-gif/" aria-current=page>Video to GIF</a><a href="/psd-to-png/">PSD to PNG</a></nav>
+  <h1>Turn any video clip into a GIF</h1>
+  <p class="lede">Make a looping GIF for Discord chat, or a 128×128 animated emoji that fits Discord&#x27;s 256 KB limit. Free, private and watermark-free.</p>
+  <div class="card" id="tool">
+    <div class="drop" id="drop"><div>
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="9" fill="#ff5b3a" opacity=".15"/><rect x="6" y="14" width="52" height="36" rx="9" fill="none" stroke="#ff5b3a" stroke-width="3"/><path d="M27 24v16l13-8z" fill="#ff5b3a"/></svg>
+      <strong>Drop a video here</strong>
+      <label class="btn primary">Choose a video<input type="file" id="file" accept="video/*,.mov,.mkv" hidden></label>
+      <small>MP4, MOV and WebM · trim to the moment you want</small>
+    </div></div>
+    <div id="work" hidden><div class="grid">
+      <div>
+        <video id="pv" controls playsinline muted preload="metadata"></video>
+        <div class="trim" aria-label="Trim">
+          <div class="row"><span>Start</span><input type="range" id="ts" min="0" max="1" step="0.01" value="0" aria-label="Trim start"><output id="tsv">0:00</output><button class="btn sm" id="tsb" type="button">Set to playhead</button></div>
+          <div class="row"><span>End</span><input type="range" id="te" min="0" max="1" step="0.01" value="1" aria-label="Trim end"><output id="tev">0:00</output><button class="btn sm" id="teb" type="button">Set to playhead</button></div>
+        </div>
+        <p class="meta" id="meta"></p>
+        <button class="linkbtn" id="reset" type="button">Use a different video</button>
+      </div>
+      <div>
+        <span class="lbl" id="limlbl">Preset</span>
+        <div class="chips" id="limits" role="group" aria-labelledby="limlbl"></div>
+        <div class="opts">
+          <label><span class="lbl">Width</span><select id="gw"><option value="640">640 px</option><option value="480">480 px</option><option value="360">360 px</option><option value="320">320 px</option><option value="240">240 px</option><option value="128">128 px</option></select></label>
+          <label><span class="lbl">Frame rate</span><select id="gf"><option value="25">25 fps</option><option value="20">20 fps</option><option value="15">15 fps</option><option value="12">12 fps</option><option value="10">10 fps</option></select></label>
+          <label><span class="lbl">Colours</span><select id="gc"><option value="256">256</option><option value="128">128</option><option value="64">64</option><option value="32">32</option></select></label>
+        </div>
+        <div class="checks"><label><input type="checkbox" id="gd"> Smooth gradients (dither)</label><label><input type="checkbox" id="gl"> Loop forever</label></div>
+        <div class="estrow"><span class="big" id="estSize">–</span><span class="q" id="estQ">–</span></div>
+        <p class="det" id="estD"></p>
+        <button class="btn primary wide" id="go" type="button">Make GIF</button>
+        <div class="prog" id="prog" hidden><div class="track"><div id="pbar"></div></div><div class="ptext"><span id="ptxt">Starting…</span><span id="peta"></span></div><button class="btn" id="cancel" type="button">Cancel</button></div>
+        <div class="result" id="result" hidden>
+          <img id="outImg" alt="Your GIF" class="gifout">
+          <div class="estrow"><span class="big" id="rSize"></span><span class="q" id="rFit"></span></div>
+          <p class="det" id="rDet"></p>
+          <div class="acts"><button class="btn primary" id="dl" type="button">Download GIF</button><button class="btn" id="again" type="button">Adjust and redo</button></div>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+    </div></div>
+  </div>
+</div>
+</header>
+<section class="band sec"><div class="wrap">
+  <h2>Three steps, no account</h2>
+  <div class="steps"><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M20 11v14M14 19l6 6 6-6M12 29h16" stroke="var(--acc)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h3>Drop a clip</h3><p>Any MP4, MOV or WebM your browser can play. Pick the moment with the trim sliders.</p></div><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M10 26h20M14 26V16M20 26V11M26 26v-6" stroke="var(--acc)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h3>Pick a preset</h3><p>Chat GIF, or animated emoji, which crops to a square and aims for Discord&#x27;s 256 KB limit.</p></div><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M12 21l5 5 11-12" stroke="var(--ok)" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Get a GIF that fits</h3><p>If it comes out too big, it automatically lowers the frame rate, colours or size and tries again.</p></div></div>
+</div></section>
+<section class="band sec" style="background:var(--soft)"><div class="wrap">
+  <h2>Discord GIF limits</h2>
+  <table><thead><tr><th>Account or method</th><th class="n">Limit</th></tr></thead><tbody><tr><td>Animated custom emoji</td><td class="n">256 KB, 128×128 best</td></tr><tr><td>GIF in chat (free account)</td><td class="n">20 MB</td></tr><tr><td>GIF in chat (Nitro Basic)</td><td class="n">50 MB</td></tr></tbody></table>
+  <p class="note">Emoji over 256 KB are rejected, which is why the emoji preset keeps clips short and colours limited. GIFs posted in chat follow your normal upload limit.</p>
+</div></section>
+<section class="band sec"><div class="wrap">
+  <h2>Questions</h2>
+  <details><summary>How do I make an animated emoji for Discord?</summary><p>Choose the Animated emoji preset, trim your clip to the key 1 to 3 seconds and press Make GIF. It crops to a 128×128 square and shrinks the GIF until it&#x27;s under Discord&#x27;s 256 KB emoji limit.</p></details><details><summary>Why is my GIF so much bigger than the video?</summary><p>GIF is a very old format with no modern compression. Keeping clips short, around 480 pixels wide and 15 frames per second is the best balance of quality and size.</p></details><details><summary>What does dithering do?</summary><p>It mixes the limited GIF colours into fine patterns so gradients look smooth. Turn it off for flat cartoons or screen recordings to get a smaller file.</p></details><details><summary>Is my video uploaded anywhere?</summary><p>No. Every frame is captured and encoded inside your browser.</p></details>
+</div></section>
+<section class="band sec" style="background:var(--soft)"><div class="wrap">
+  <h2>More free video tools</h2>
+  <div class="more"><a href="/"><strong>Discord</strong><span>Shrink clips for Discord&#x27;s 20 MB free limit.</span></a><a href="/compress-video-for-whatsapp/"><strong>WhatsApp</strong><span>Fit videos under WhatsApp&#x27;s 64 or 100 MB video limit.</span></a><a href="/compress-video-for-email/"><strong>Email</strong><span>Get videos under Gmail and Outlook attachment limits.</span></a><a href="/compress-video/"><strong>Any size</strong><span>Compress to 5, 10, 25 MB or any size you type.</span></a><a href="/mov-to-mp4/"><strong>MOV to MP4</strong><span>Convert iPhone and Mac videos to MP4.</span></a><a href="/psd-to-png/"><strong>PSD to PNG</strong><span>Open Photoshop files as PNG, JPG or WebP.</span></a></div>
+</div></section>
+<footer><div class="wrap">Clip Squeeze is an independent tool and isn't affiliated with Discord, WhatsApp, Adobe or any email provider. Limits checked November 2026.</div></footer>
+<script>window.CS={"presets": [{"id": "chat", "label": "Chat GIF", "sub": "Under 20 MB", "limit": 20000000, "fit": "Fits Discord chat", "width": 480, "fps": 15, "colors": 256}, {"id": "emoji", "label": "Animated emoji", "sub": "128\u00d7128 \u00b7 256 KB", "limit": 262144, "fit": "Fits Discord emoji", "width": 128, "fps": 15, "colors": 128, "square": true}, {"id": "small", "label": "Small share", "sub": "Under 5 MB", "limit": 5000000, "fit": "Under 5 MB", "width": 360, "fps": 12, "colors": 128}]};</script>
+<script src="/assets/gif.js"></script>
+</body>
+</html>

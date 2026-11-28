@@ -85,3 +85,14 @@ footer{padding:28px max(5vw,16px);color:var(--mut);font-size:14px;border-top:1px
 .more a strong{display:block;font:800 18px Archivo,sans-serif;margin-bottom:4px}.more a span{color:var(--mut);font-size:14px}
 .more a:hover{border-color:var(--acc)}
 a.brand{color:inherit;text-decoration:none;width:max-content}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:-6px 0 16px;font-size:15px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:44px}
+.checks input{width:20px;height:20px;accent-color:var(--acc)}
+.gifout{display:block;max-width:100%;max-height:260px;margin:0 auto 12px;border-radius:10px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px}
+.ptop{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:16px}
+.ptop label:first-child{flex:1 1 220px}
+.plist{display:grid;gap:12px}
+.pitem{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:14px}
+.pitem img{width:96px;height:72px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/12px 12px}
+.pinfo strong{display:block;overflow-wrap:anywhere}.pinfo span{color:var(--mut);font-size:14px}.perr{color:var(--warn)!important}
+@media(max-width:600px){.pitem{grid-template-columns:72px minmax(0,1fr)}.pitem img{width:72px;height:56px}.pitem .btn{grid-column:1/-1}}
