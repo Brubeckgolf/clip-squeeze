@@ -96,3 +96,7 @@ a.brand{color:inherit;text-decoration:none;width:max-content}
 .pitem img{width:96px;height:72px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/12px 12px}
 .pinfo strong{display:block;overflow-wrap:anywhere}.pinfo span{color:var(--mut);font-size:14px}.perr{color:var(--warn)!important}
 @media(max-width:600px){.pitem{grid-template-columns:72px minmax(0,1fr)}.pitem img{width:72px;height:56px}.pitem .btn{grid-column:1/-1}}
+.answer{max-width:760px}.answer table{margin-top:0}
+.prose{max-width:760px}.prose p,.prose li{font-size:17px;max-width:70ch}.prose li{margin:6px 0}.prose h2{margin-bottom:12px}
+.prose table{max-width:620px}
+a.btn{text-decoration:none}
