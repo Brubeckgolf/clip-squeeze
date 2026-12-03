@@ -119,3 +119,11 @@ a.btn{text-decoration:none}
 .fcols strong{color:var(--ink);margin-bottom:6px}
 .fcols a{color:var(--mut);text-decoration:none;padding:5px 0}.fcols a:hover{color:var(--acc);text-decoration:underline}
 footer p{margin:0}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:rgba(255,255,255,.85);margin:0 0 10px}
+.crumbs a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.trust{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:16px 0 0;padding:0;color:#fff;font-size:14px;font-weight:600}
+.trust li{display:flex;align-items:center;gap:6px}
+.trust li::before{content:"";width:16px;height:16px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='%23ff5b3a' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.demo{margin:32px auto 0;max-width:860px}
+.demo video{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.08);background:#fff;display:block}
+.demo figcaption{text-align:center;color:var(--mut);font-size:14px;margin-top:10px}
