@@ -114,3 +114,8 @@ a.btn{text-decoration:none}
 .icbox.zoom{overflow:auto}.icbox.zoom img{object-fit:none;object-position:center}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap}.okc{color:var(--ok)}
 @media(max-width:600px){.pitem .pbtns{grid-column:1/-1}.pitem .pbtns .btn{flex:1}}
+.fcols{display:flex;flex-wrap:wrap;gap:24px 56px;margin-bottom:18px}
+.fcols div{display:flex;flex-direction:column;gap:2px}
+.fcols strong{color:var(--ink);margin-bottom:6px}
+.fcols a{color:var(--mut);text-decoration:none;padding:5px 0}.fcols a:hover{color:var(--acc);text-decoration:underline}
+footer p{margin:0}
