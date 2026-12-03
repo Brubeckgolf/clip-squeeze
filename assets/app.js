@@ -15,6 +15,7 @@ const S={file:null,url:null,dur:0,w:0,h:0,fps:30,audio:true,t0:0,t1:0,
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=s-m*60;return m+':'+(x<10?'0':'')+x.toFixed(x%1&&s<60?1:0)};
 const fmtB=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':b>=1e6?(b/1e6).toFixed(b>=1e8?0:1)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
 const even=n=>Math.max(2,Math.round(n/2)*2);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(t,good)=>{$('msg').textContent=t||'';$('msg').className='msg'+(good?' good':'')};
 const trimmed=()=>S.t0>0.05||S.t1<S.dur-0.05;
 
@@ -101,37 +102,57 @@ $('teb').addEventListener('click',()=>{S.t1=Math.max($('pv').currentTime,S.t0+0.
 $('pv').addEventListener('timeupdate',()=>{const v=$('pv');if(!v.paused&&v.currentTime>=S.t1){v.pause();v.currentTime=S.t0}});
 
 /* load */
-async function load(file){
-  if(!file||!(file.type.startsWith('video/')||/\.(mkv|mov|mp4|webm|avi|m4v|3gp)$/i.test(file.name))){msg('That doesn\'t look like a video file.');return}
-  if(S.url)URL.revokeObjectURL(S.url);
-  Object.assign(S,{file,url:URL.createObjectURL(file),dur:0,w:0,h:0,fps:30,audio:true,outBlob:null});
-  $('drop').hidden=true;$('work').hidden=false;$('result').hidden=true;$('prog').hidden=true;$('go').disabled=true;
-  $('meta').textContent='Reading '+file.name+'…';msg('');
-  const pv=$('pv');pv.src=S.url;
-  const elMeta=new Promise(r=>{pv.onloadedmetadata=()=>r(true);pv.onerror=()=>r(false)});
+const isVid=f=>f&&(f.type.startsWith('video/')||/\.(mkv|mov|mp4|webm|avi|m4v|3gp)$/i.test(f.name));
+async function probe(file,url,el){
+  const m={dur:0,w:0,h:0,fps:30,audio:true};
+  const v=el||document.createElement('video');if(!el){v.muted=true;v.preload='metadata';v.src=url}
+  const elMeta=new Promise(r=>{v.onloadedmetadata=()=>r(true);v.onerror=()=>r(false)});
   await Promise.race([mbReady,new Promise(r=>setTimeout(r,6000))]);
   if(MB){
     try{
       const input=new MB.Input({formats:MB.ALL_FORMATS,source:new MB.BlobSource(file)});
-      S.dur=await input.computeDuration();
+      m.dur=await input.computeDuration();
       const vt=await input.getPrimaryVideoTrack();
-      if(vt){S.w=vt.getDisplayWidth?await vt.getDisplayWidth():vt.displayWidth;S.h=vt.getDisplayHeight?await vt.getDisplayHeight():vt.displayHeight;try{const st=await vt.computePacketStats(120);if(st&&st.averagePacketRate)S.fps=Math.round(st.averagePacketRate)}catch(e){}}
-      S.audio=!!(await input.getPrimaryAudioTrack());
+      if(vt){m.w=vt.getDisplayWidth?await vt.getDisplayWidth():vt.displayWidth;m.h=vt.getDisplayHeight?await vt.getDisplayHeight():vt.displayHeight;try{const st=await vt.computePacketStats(120);if(st&&st.averagePacketRate)m.fps=Math.round(st.averagePacketRate)}catch(e){}}
+      m.audio=!!(await input.getPrimaryAudioTrack());
     }catch(e){}
   }
-  if(!S.w||!S.dur){const ok=await elMeta;if(ok){S.w=S.w||pv.videoWidth;S.h=S.h||pv.videoHeight;if(!S.dur||!isFinite(S.dur))S.dur=pv.duration}}
-  if(!S.dur||!isFinite(S.dur)||!S.w){$('meta').textContent='';msg('Sorry, this browser can\'t read that video. Try Chrome or Edge, or a different file.');return}
+  if(!m.w||!m.dur){const ok=await elMeta;if(ok){m.w=m.w||v.videoWidth;m.h=m.h||v.videoHeight;if(!m.dur||!isFinite(m.dur))m.dur=v.duration}}
+  return (m.dur&&isFinite(m.dur)&&m.w)?m:null;
+}
+S.queue=[];
+async function load(file,rest){
+  if(!isVid(file)){msg('That doesn\'t look like a video file.');return}
+  if(S.url)URL.revokeObjectURL(S.url);
+  Object.assign(S,{file,url:URL.createObjectURL(file),dur:0,w:0,h:0,fps:30,audio:true,outBlob:null});
+  S.queue=(rest||[]).filter(isVid);
+  $('drop').hidden=true;$('work').hidden=false;$('result').hidden=true;$('prog').hidden=true;$('go').disabled=true;$('qbox').hidden=true;
+  $('meta').textContent='Reading '+file.name+'…';msg('');
+  const pv=$('pv');pv.src=S.url;
+  const m=await probe(file,S.url,pv);
+  if(!m){$('meta').textContent='';msg('Sorry, this browser can\'t read that video. Try Chrome or Edge, or a different file.');return}
+  Object.assign(S,m);
   S.t0=0;S.t1=S.dur;$('ts').max=$('te').max=S.dur;
   $('meta').textContent=`${file.name} · ${fmtB(file.size)} · ${S.w}×${S.h} · ${S.fps} fps · ${fmtT(S.dur)}${S.audio?'':' · no audio'}`;
   $('go').disabled=false;setTrim();
+  if(S.queue.length){
+    S.qitems=[file,...S.queue].map(f=>({f,status:'Waiting'}));drawQueue();
+    $('qbox').hidden=false;$('go').textContent=`${C.mode==='convert'?'Convert':'Compress'} all ${S.qitems.length} videos`;
+    $('trimrow').hidden=true;
+  }else{$('go').textContent=C.mode==='convert'?'Convert to MP4':'Compress';$('trimrow').hidden=false}
 }
-$('file').addEventListener('change',e=>load(e.target.files[0]));
+function drawQueue(){
+  $('qlist').innerHTML=S.qitems.map((q,i)=>`<li><span class="qn">${esc(q.f.name)}</span><span class="qs">${esc(q.status)}</span>${q.blob?`<button class="btn" type="button" data-q="${i}">Download</button>`:''}</li>`).join('');
+  $('qall').hidden=S.qitems.filter(q=>q.blob).length<2;
+}
+const pick=files=>{files=[...files].filter(isVid);if(!files.length){msg('That doesn\'t look like a video file.');return}load(files[0],files.slice(1,20))};
+$('file').addEventListener('change',e=>pick(e.target.files));
 const drop=$('drop');
 ['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
-document.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&!S.busy)load(f)});
-document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('video/'));if(f&&!S.busy)load(f)});
-$('reset').addEventListener('click',()=>{if(S.busy)return;$('pv').removeAttribute('src');$('work').hidden=true;$('drop').hidden=false;S.file=null;$('file').value='';msg('')});
+document.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files.length&&!S.busy)pick(e.dataTransfer.files)});
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].filter(isVid);if(f.length&&!S.busy)pick(f)});
+$('reset').addEventListener('click',()=>{if(S.busy)return;$('pv').removeAttribute('src');$('work').hidden=true;$('drop').hidden=false;S.file=null;S.queue=[];S.qitems=null;$('qbox').hidden=true;$('file').value='';msg('')});
 
 let t0=0;
 function prog(p,label){
@@ -219,41 +240,93 @@ async function encodeOnce(p,first){
   return await encodeSlow(p);
 }
 
+async function compressCurrent(){
+  let scale=1,r=null,p=null;
+  for(let i=0;i<4;i++){
+    p=plan(scale);
+    prog(0,(S.qlabel||'')+(i?'Re-squeezing to fit':C.mode==='convert'?'Converting':'Squeezing'));
+    r=await encodeOnce(p,i===0);
+    if(S.cancel)throw new Error('cancel');
+    if(C.mode!=='size'||r.blob.size<=p.goal)break;
+    scale*=p.goal*0.95/r.blob.size;
+    t0=performance.now();
+  }
+  if(C.mode==='size'&&r.blob.size>=S.file.size&&S.file.size<=p.goal&&S.t0<0.05&&S.t1>=S.dur-0.05&&/\.(mp4|webm)$/i.test(S.file.name)){r={...r,blob:S.file,ext:S.file.name.split('.').pop().toLowerCase(),kept:true}}
+  const base=S.file.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim().slice(0,60)||'clip';
+  const name=C.mode==='size'?`${base}-${S.limit}MB.${r.ext}`:`${base}.${r.ext}`;
+  return {r,p,name,fits:C.mode!=='size'||r.blob.size<=p.goal};
+}
+function showResult(res){
+  const {r,p,name,fits}=res;
+  S.outBlob=r.blob;S.outName=name;
+  const out=$('out');if(out.src)URL.revokeObjectURL(out.src);out.src=URL.createObjectURL(r.blob);
+  $('rSize').textContent=fmtB(r.blob.size);
+  if(C.mode==='size')$('rFit').textContent=fits?C.fitText.replace('{mb}',S.limit)+' ✓':'Still too big for '+S.limit+' MB';
+  else $('rFit').textContent='Ready as MP4 ✓';
+  $('rFit').style.color=fits?'var(--ok)':'var(--warn)';
+  const pct=Math.round((1-r.blob.size/S.file.size)*100);
+  $('rDet').textContent=`${fmtB(S.file.size)} → ${fmtB(r.blob.size)} · ${pct>=0?pct+'% smaller':Math.abs(pct)+'% larger'} · ${p.copy?'original quality':p.ts+'p'} · ${r.ext.toUpperCase()} · ${name}`;
+  setupCompare();setupShare();
+  if(r.kept)$('rDet').textContent=`Already under ${S.limit} MB, so your original file is ready as-is (re-compressing would only make it bigger) · ${name}`;
+  $('result').hidden=false;
+  if(!fits)msg('Couldn\'t get this one small enough. Trim it or lower the resolution and try again.');
+  else if(r.lostAudio)msg('This browser can\'t encode audio, so the result is silent. Chrome or Edge keep the sound.');
+  else if(r.copyFell)msg('This video\'s format can\'t go straight into MP4, so it was re-encoded at high quality instead.',true);
+}
 $('go').addEventListener('click',async()=>{
   if(S.busy||!S.file)return;
   S.busy=true;S.cancel=false;$('go').disabled=true;$('result').hidden=true;$('prog').hidden=false;msg('');
   t0=performance.now();
-  let scale=1,r=null,p=null;
   try{
-    for(let i=0;i<4;i++){
-      p=plan(scale);
-      prog(0,i?'Re-squeezing to fit':C.mode==='convert'?'Converting':'Squeezing');
-      r=await encodeOnce(p,i===0);
-      if(S.cancel)throw new Error('cancel');
-      if(C.mode!=='size'||r.blob.size<=p.goal)break;
-      scale*=p.goal*0.95/r.blob.size;
-      t0=performance.now();
+    if(S.qitems&&S.qitems.length>1){
+      const first={file:S.file,url:S.url,dur:S.dur,w:S.w,h:S.h,fps:S.fps,audio:S.audio};
+      let ok=0;
+      for(let i=0;i<S.qitems.length;i++){
+        const q=S.qitems[i];if(q.blob)continue;
+        q.status='Working…';drawQueue();
+        S.qlabel=`Video ${i+1} of ${S.qitems.length}: `;
+        if(i===0)Object.assign(S,first);
+        else{const url=URL.createObjectURL(q.f);const m=await probe(q.f,url);if(!m){q.status='Can\'t read this file';URL.revokeObjectURL(url);drawQueue();continue}Object.assign(S,{file:q.f,url},m)}
+        S.t0=0;S.t1=S.dur;t0=performance.now();
+        try{const res=await compressCurrent();q.blob=res.r.blob;q.name=res.name;q.status=`${fmtB(q.f.size)} → ${fmtB(res.r.blob.size)}${res.fits?' ✓':' (still too big)'}`;ok++}
+        catch(e){if(S.cancel)throw e;q.status='Couldn\'t compress this one'}
+        if(i!==0&&S.url!==first.url)URL.revokeObjectURL(S.url);
+        drawQueue();
+      }
+      Object.assign(S,first);S.t0=0;S.t1=S.dur;S.qlabel='';
+      msg(`Done: ${ok} of ${S.qitems.length} videos ready. Download them from the list.`,true);
+    }else{
+      showResult(await compressCurrent());
     }
-    S.outBlob=r.blob;
-    const base=S.file.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim().slice(0,60)||'clip';
-    S.outName=C.mode==='size'?`${base}-${S.limit}MB.${r.ext}`:`${base}.${r.ext}`;
-    const out=$('out');if(out.src)URL.revokeObjectURL(out.src);out.src=URL.createObjectURL(r.blob);
-    $('rSize').textContent=fmtB(r.blob.size);
-    let fits=true;
-    if(C.mode==='size'){fits=r.blob.size<=p.goal;$('rFit').textContent=fits?C.fitText.replace('{mb}',S.limit)+' ✓':'Still too big for '+S.limit+' MB'}
-    else $('rFit').textContent='Ready as MP4 ✓';
-    $('rFit').style.color=fits?'var(--ok)':'var(--warn)';
-    const pct=Math.round((1-r.blob.size/S.file.size)*100);
-    $('rDet').textContent=`${pct>=0?pct+'% smaller':Math.abs(pct)+'% larger'} · ${r.ext.toUpperCase()} · ${S.outName}`;
-    $('result').hidden=false;
-    if(!fits)msg('Couldn\'t get this one small enough. Trim it or lower the resolution and try again.');
-    else if(r.lostAudio)msg('This browser can\'t encode audio, so the result is silent. Chrome or Edge keep the sound.');
-    else if(r.copyFell)msg('This video\'s format can\'t go straight into MP4, so it was re-encoded at high quality instead.',true);
   }catch(e){
     if(S.cancel||String(e&&e.message).includes('cancel')||(e&&e.name==='ConversionCanceledError'))msg('Cancelled.');
     else msg('Something went wrong with this video in this browser. Try Chrome or Edge, or a lower resolution.');
-  }finally{S.busy=false;S.conv=null;$('go').disabled=false;$('prog').hidden=true}
+  }finally{S.busy=false;S.conv=null;S.qlabel='';$('go').disabled=false;$('prog').hidden=true}
 });
+/* before/after comparison */
+function setupCompare(){
+  const A=$('cmpA'),B=$('cmpB');A.src=S.url;B.src=$('out').src;
+  const sync=()=>{if(Math.abs(B.currentTime-A.currentTime)>0.15)B.currentTime=A.currentTime};
+  A.onloadeddata=()=>{A.currentTime=Math.min(S.t0+(S.t1-S.t0)/2,A.duration||0)};
+  B.onloadeddata=()=>{B.currentTime=Math.max(0,(S.t1-S.t0)/2)};
+  A.ontimeupdate=()=>{const off=S.t0;if(Math.abs(B.currentTime-(A.currentTime-off))>0.15)B.currentTime=Math.max(0,A.currentTime-off);if(A.currentTime>=S.t1){A.currentTime=S.t0;B.currentTime=0}};
+  $('cmpR').value=50;setSplit(50);
+}
+function setSplit(v){$('cmpB').style.clipPath=`inset(0 0 0 ${v}%)`;$('cmpLine').style.left=v+'%'}
+$('cmpR').addEventListener('input',e=>setSplit(e.target.value));
+$('cmpPlay').addEventListener('click',()=>{const A=$('cmpA'),B=$('cmpB');if(A.paused){A.play();B.play();$('cmpPlay').textContent='Pause'}else{A.pause();B.pause();$('cmpPlay').textContent='Play both'}});
+$('cmpToggle').addEventListener('click',()=>{const h=$('cmp').hidden;$('cmp').hidden=!h;$('cmpToggle').textContent=h?'Hide comparison':'Compare with original'});
+/* share (phones) */
+function setupShare(){
+  const b=$('share');b.hidden=true;
+  try{const f=new File([S.outBlob],S.outName,{type:S.outBlob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){b.hidden=false;b.onclick=()=>navigator.share({files:[f],title:S.outName}).catch(()=>{})}}catch(e){}
+}
+$('qlist').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)saveBlob(S.qitems[+b.dataset.q].blob,S.qitems[+b.dataset.q].name)});
+$('qall').addEventListener('click',async()=>{for(const q of S.qitems)if(q.blob){await saveBlob(q.blob,q.name);await new Promise(r=>setTimeout(r,500))}});
+async function saveBlob(blob,name){
+  if(dl){try{await dl.save({filename:name,data:blob})}catch(e){msg('Download isn\'t available here.')}return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
 $('cancel').addEventListener('click',()=>{S.cancel=true;try{S.conv&&S.conv.cancel()}catch(e){}});
 $('again').addEventListener('click',()=>{$('result').hidden=true;$('go').focus()});
 

@@ -34,13 +34,13 @@
     <div class="drop" id="drop"><div>
       <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="9" fill="#ff5b3a" opacity=".15"/><rect x="6" y="14" width="52" height="36" rx="9" fill="none" stroke="#ff5b3a" stroke-width="3"/><path d="M27 24v16l13-8z" fill="#ff5b3a"/></svg>
       <strong>Drop a video here</strong>
-      <label class="btn primary">Choose a video<input type="file" id="file" accept="video/*,.mkv,.mov" hidden></label>
-      <small>MP4, MOV, WebM, MKV and more · you can also paste a clip</small>
+      <label class="btn primary">Choose videos<input type="file" id="file" accept="video/*,.mkv,.mov" multiple hidden></label>
+      <small>MP4, MOV, WebM, MKV and more · drop several to compress them all · nothing is uploaded</small>
     </div></div>
     <div id="work" hidden><div class="grid">
       <div>
         <video id="pv" controls playsinline muted preload="metadata"></video>
-        <div class="trim" aria-label="Trim">
+        <div class="trim" id="trimrow" aria-label="Trim">
           <div class="row"><span>Start</span><input type="range" id="ts" min="0" max="1" step="0.01" value="0" aria-label="Trim start"><output id="tsv">0:00</output><button class="btn sm" id="tsb" type="button">Set to playhead</button></div>
           <div class="row"><span>End</span><input type="range" id="te" min="0" max="1" step="0.01" value="1" aria-label="Trim end"><output id="tev">0:00</output><button class="btn sm" id="teb" type="button">Set to playhead</button></div>
         </div>
@@ -61,11 +61,17 @@
         <p class="det" id="estD"></p>
         <button class="btn primary wide" id="go" type="button">Compress</button>
         <div class="prog" id="prog" hidden><div class="track"><div id="pbar"></div></div><div class="ptext"><span id="ptxt">Starting…</span><span id="peta"></span></div><button class="btn" id="cancel" type="button">Cancel</button></div>
+        <div class="qbox" id="qbox" hidden><span class="lbl">Your videos (same settings for each)</span><ul class="qlist" id="qlist"></ul><button class="btn primary" id="qall" type="button" hidden>Download all</button></div>
         <div class="result" id="result" hidden>
           <video id="out" controls playsinline></video>
           <div class="estrow"><span class="big" id="rSize"></span><span class="q" id="rFit"></span></div>
           <p class="det" id="rDet"></p>
-          <div class="acts"><button class="btn primary" id="dl" type="button">Download</button><button class="btn" id="again" type="button">Adjust and redo</button></div>
+          <div class="acts"><button class="btn primary" id="dl" type="button">Download</button><button class="btn primary" id="share" type="button" hidden>Share to Discord</button><button class="btn" id="cmpToggle" type="button">Compare with original</button><button class="btn" id="again" type="button">Adjust and redo</button></div>
+          <div class="cmp" id="cmp" hidden>
+            <div class="cmpbox"><video id="cmpA" muted playsinline preload="auto"></video><video id="cmpB" muted playsinline preload="auto"></video><span class="cmpline" id="cmpLine"></span><span class="cmpt l">Original</span><span class="cmpt r">Compressed</span></div>
+            <input type="range" id="cmpR" min="0" max="100" value="50" aria-label="Comparison divider">
+            <button class="btn" id="cmpPlay" type="button">Play both</button>
+          </div>
         </div>
         <p class="msg" id="msg" role="status"></p>
       </div>

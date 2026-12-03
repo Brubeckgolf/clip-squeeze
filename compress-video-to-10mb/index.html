@@ -34,13 +34,13 @@
     <div class="drop" id="drop"><div>
       <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="9" fill="#ff5b3a" opacity=".15"/><rect x="6" y="14" width="52" height="36" rx="9" fill="none" stroke="#ff5b3a" stroke-width="3"/><path d="M27 24v16l13-8z" fill="#ff5b3a"/></svg>
       <strong>Drop a video here</strong>
-      <label class="btn primary">Choose a video<input type="file" id="file" accept="video/*,.mkv,.mov" hidden></label>
-      <small>MP4, MOV, WebM, MKV and more · you can also paste a clip</small>
+      <label class="btn primary">Choose videos<input type="file" id="file" accept="video/*,.mkv,.mov" multiple hidden></label>
+      <small>MP4, MOV, WebM, MKV and more · drop several to compress them all · nothing is uploaded</small>
     </div></div>
     <div id="work" hidden><div class="grid">
       <div>
         <video id="pv" controls playsinline muted preload="metadata"></video>
-        <div class="trim" aria-label="Trim">
+        <div class="trim" id="trimrow" aria-label="Trim">
           <div class="row"><span>Start</span><input type="range" id="ts" min="0" max="1" step="0.01" value="0" aria-label="Trim start"><output id="tsv">0:00</output><button class="btn sm" id="tsb" type="button">Set to playhead</button></div>
           <div class="row"><span>End</span><input type="range" id="te" min="0" max="1" step="0.01" value="1" aria-label="Trim end"><output id="tev">0:00</output><button class="btn sm" id="teb" type="button">Set to playhead</button></div>
         </div>
@@ -61,11 +61,17 @@
         <p class="det" id="estD"></p>
         <button class="btn primary wide" id="go" type="button">Compress</button>
         <div class="prog" id="prog" hidden><div class="track"><div id="pbar"></div></div><div class="ptext"><span id="ptxt">Starting…</span><span id="peta"></span></div><button class="btn" id="cancel" type="button">Cancel</button></div>
+        <div class="qbox" id="qbox" hidden><span class="lbl">Your videos (same settings for each)</span><ul class="qlist" id="qlist"></ul><button class="btn primary" id="qall" type="button" hidden>Download all</button></div>
         <div class="result" id="result" hidden>
           <video id="out" controls playsinline></video>
           <div class="estrow"><span class="big" id="rSize"></span><span class="q" id="rFit"></span></div>
           <p class="det" id="rDet"></p>
-          <div class="acts"><button class="btn primary" id="dl" type="button">Download</button><button class="btn" id="again" type="button">Adjust and redo</button></div>
+          <div class="acts"><button class="btn primary" id="dl" type="button">Download</button><button class="btn primary" id="share" type="button" hidden>Share to Discord</button><button class="btn" id="cmpToggle" type="button">Compare with original</button><button class="btn" id="again" type="button">Adjust and redo</button></div>
+          <div class="cmp" id="cmp" hidden>
+            <div class="cmpbox"><video id="cmpA" muted playsinline preload="auto"></video><video id="cmpB" muted playsinline preload="auto"></video><span class="cmpline" id="cmpLine"></span><span class="cmpt l">Original</span><span class="cmpt r">Compressed</span></div>
+            <input type="range" id="cmpR" min="0" max="100" value="50" aria-label="Comparison divider">
+            <button class="btn" id="cmpPlay" type="button">Play both</button>
+          </div>
         </div>
         <p class="msg" id="msg" role="status"></p>
       </div>
@@ -78,7 +84,7 @@
   <div class="steps"><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M20 11v14M14 19l6 6 6-6M12 29h16" stroke="var(--acc)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h3>Drop your video</h3><p>MP4, MOV, WebM, MKV and more. Trim it if you only need part.</p></div><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M10 26h20M14 26V16M20 26V11M26 26v-6" stroke="var(--acc)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h3>Keep 10 MB selected</h3><p>Or pick another size. It works out the sharpest resolution and bitrate that fit.</p></div><div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--soft)"/><path d="M12 21l5 5 11-12" stroke="var(--ok)" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Get a file that fits</h3><p>It re-squeezes automatically if the first try comes out even slightly over.</p></div></div>
 </div></section>
 
-<section class="band sec"><div class="wrap"><h2>Popular sizes</h2><div class="chips" style="margin-top:16px"><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-8mb/">Compress to 8 MB</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-10mb/">Compress to 10 MB</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-25mb/">Compress to 25 MB</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-50mb/">Compress to 50 MB</a></div></div></section>
+<section class="band sec"><div class="wrap"><h2>Popular sizes</h2><div class="chips" style="margin-top:16px"><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-8mb/">Compress to 8 MB</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-10mb/">Compress to 10 MB</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-25mb/">Compress to 25 MB</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-16mb/">Compress to 16 MB</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-20mb/">Compress to 20 MB</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-50mb/">Compress to 50 MB</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/compress-video-to-100mb/">Compress to 100 MB</a></div></div></section>
 <section class="band sec"><div class="wrap">
   <h2>Questions</h2>
   <details><summary>How long a video fits in 10 MB?</summary><p>At 720p with good quality, roughly 0.5 minutes. Shorter clips get sharper results, and longer ones are automatically lowered in resolution to fit.</p></details><details><summary>Why is my file a little under 10 MB?</summary><p>It leaves a small safety margin, so the file is never rejected for being a few kilobytes over.</p></details><details><summary>Is my video uploaded anywhere?</summary><p>No. The compression happens inside your browser, on your own device.</p></details>
@@ -88,7 +94,7 @@
   <div class="more"><a href="/"><strong>Discord</strong><span>Shrink clips for Discord&#x27;s 20 MB free limit.</span></a><a href="/compress-video-for-whatsapp/"><strong>WhatsApp</strong><span>Fit videos under WhatsApp&#x27;s 64 or 100 MB video limit.</span></a><a href="/compress-video-for-email/"><strong>Email</strong><span>Get videos under Gmail and Outlook attachment limits.</span></a><a href="/compress-video/"><strong>Any size</strong><span>Compress to 5, 10, 25 MB or any size you type.</span></a><a href="/mov-to-mp4/"><strong>MOV to MP4</strong><span>Convert iPhone and Mac videos to MP4.</span></a><a href="/video-to-gif/"><strong>Video to GIF</strong><span>Make GIFs and 128×128 Discord animated emoji.</span></a><a href="/heic-to-jpg/"><strong>HEIC to JPG</strong><span>Convert iPhone photos to JPG, privately.</span></a><a href="/psd-to-png/"><strong>PSD to PNG</strong><span>Open Photoshop files as PNG, JPG or WebP.</span></a><a href="/discord-file-size-limit/"><strong>Discord limit guide</strong><span>Every Discord upload limit explained, and how to get under it.</span></a><a href="/send-long-videos-on-discord/"><strong>Send long videos</strong><span>Five ways to share long videos on Discord for free.</span></a><a href="https://name-forge.org/clan-name-generator/"><strong>Name your squad</strong><span>Clan, band and D&amp;D name generators from our sister site.</span></a></div>
 </div></section>
 <footer><div class="wrap">Clip Squeeze is an independent tool and isn't affiliated with Discord, WhatsApp, Adobe or any email provider. Limits checked November 2026.</div></footer>
-<script>window.CS={"mode": "size", "key": "s10", "factor": 0.94, "limits": [{"mb": 8, "s": "Old Discord"}, {"mb": 10, "s": "Common"}, {"mb": 20, "s": "Discord"}, {"mb": 25, "s": "Medium"}, {"mb": 50, "s": "Large"}], "fitText": "Under {mb} MB", "done": "", "def": 10};</script>
+<script>window.CS={"mode": "size", "key": "s10", "factor": 0.94, "limits": [{"mb": 8, "s": "Old Discord"}, {"mb": 10, "s": "This page"}, {"mb": 20, "s": "Discord"}, {"mb": 25, "s": "Medium"}, {"mb": 50, "s": "Large"}], "fitText": "Under {mb} MB", "done": "", "def": 10};</script>
 <script src="/assets/app.js"></script>
 </body>
 </html>
