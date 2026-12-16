@@ -10,7 +10,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmtB=b=>b>=1e6?(b/1e6).toFixed(b>=1e7?0:1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const msg=(t,good)=>{$('msg').textContent=t||'';$('msg').className='msg'+(good?' good':'')};
 const TARGETS=C.targets||[[100,'100 KB','Forms'],[500,'500 KB','Web'],[1024,'1 MB','Email'],[10240,'10 MB','Discord avatar'],[20480,'20 MB','Discord chat']];
-let target=store.get('t',C.def||1024),fmt=store.get('f','auto'),maxDim=store.get('m',0),items=[],busy=null,cmpIt=null;
+let target=store.get('t',C.def||1024),fmt=C.fmt||store.get('f','auto'),maxDim=store.get('m',0),sq=0,items=[],busy=null,cmpIt=null;
 
 /* settings UI */
 function drawTargets(){
@@ -19,9 +19,10 @@ function drawTargets(){
     `<label class="chip" aria-pressed="${!known}">Custom<small><input id="ct" type="number" min="5" max="500000" inputmode="numeric" value="${known?'':target}" placeholder="300" aria-label="Custom size in KB"> KB</small></label>`;
 }
 drawTargets();
-$('targets').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;target=+b.dataset.t;store.set('t',target);drawTargets();rerun()});
+function applyPreset(){const p=TARGETS.find(t=>t[0]===target);sq=p&&p[3]&&p[3].sq||0;if(p&&p[3]&&p[3].fmt){fmt=p[3].fmt;$('fmt').value=fmt}$('mdim').disabled=!!sq;}
+$('targets').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;target=+b.dataset.t;store.set('t',target);drawTargets();applyPreset();rerun()});
 $('targets').addEventListener('change',e=>{if(e.target.id!=='ct')return;const v=Math.round(+e.target.value);if(v>=5){target=v;store.set('t',target);drawTargets();rerun()}});
-$('fmt').value=fmt;$('mdim').value=String(maxDim);
+$('fmt').value=fmt;$('mdim').value=String(maxDim);applyPreset();
 $('fmt').addEventListener('change',e=>{fmt=e.target.value;store.set('f',fmt);rerun()});
 $('mdim').addEventListener('change',e=>{maxDim=+e.target.value;store.set('m',maxDim);rerun()});
 
@@ -42,6 +43,11 @@ function outType(it){
   return['image/jpeg','jpg'];
 }
 function draw(it,scale,type){
+  if(sq){const c=document.createElement('canvas');c.width=c.height=sq;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+    if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,sq,sq)}
+    const k=Math.min(sq/it.W,sq/it.H),w=Math.round(it.W*k),h=Math.round(it.H*k);
+    let src=it.bmp,sw=it.W,sh=it.H;while(sw/2>w*1.0001&&sh/2>h){const t=document.createElement('canvas');t.width=Math.round(sw/2);t.height=Math.round(sh/2);const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(src,0,0,t.width,t.height);src=t;sw=t.width;sh=t.height}
+    x.drawImage(src,Math.round((sq-w)/2),Math.round((sq-h)/2),w,h);return c}
   const W=Math.max(1,Math.round(it.W*scale)),H=Math.max(1,Math.round(it.H*scale));
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');x.imageSmoothingQuality='high';
@@ -57,7 +63,7 @@ async function squeeze(it,job){
   const lossy=type!=='image/png';
   const base=it.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]+/g,'').trim().slice(0,60)||'image';
   // already small enough and no resize/format change asked for: keep the original
-  if(it.size<=goal&&scale===1&&(fmt==='auto'||ext===it.ext.replace('jpeg','jpg'))&&!/heic|heif|bmp|tiff?/.test(it.ext))
+  if(!sq&&it.size<=goal&&scale===1&&(fmt==='auto'||ext===it.ext.replace('jpeg','jpg'))&&!/heic|heif|bmp|tiff?/.test(it.ext))
     return{blob:it.file,ext:it.ext,W:it.W,H:it.H,q:null,kept:true,name:it.name};
   let best=null;
   for(let round=0;round<12;round++){
@@ -71,13 +77,13 @@ async function squeeze(it,job){
         for(let i=0;i<7;i++){const m=(lo+hi)/2,b=await toBlob(c,type,m);if(!b)break;if(b.size<=goal){ok={blob:b,q:m};lo=m}else hi=m}
         if(!ok){const b=await toBlob(c,type,0.62);if(b&&b.size<=goal)ok={blob:b,q:0.62};else best={blob:b,size:b?b.size:Infinity}}
       }
-      if(ok)return{blob:ok.blob,ext,W:c.width,H:c.height,q:ok.q,name:`${base}-compressed.${ext}`};
+      if(ok)return{blob:ok.blob,ext,W:c.width,H:c.height,q:ok.q,name:sq?`${base}-${sq}x${sq}.${ext}`:`${base}-compressed.${ext}`};
     }else{
       const b=await toBlob(c,type);
-      if(b&&b.size<=goal)return{blob:b,ext,W:c.width,H:c.height,q:null,name:`${base}-compressed.${ext}`};
+      if(b&&b.size<=goal)return{blob:b,ext,W:c.width,H:c.height,q:null,name:sq?`${base}-${sq}x${sq}.${ext}`:`${base}-compressed.${ext}`};
       best={blob:b,size:b?b.size:Infinity};
     }
-    if(!best||!isFinite(best.size))return null;
+    if(sq||!best||!isFinite(best.size))return null;
     // shrink dimensions roughly in proportion to how far over we are
     scale*=Math.max(0.5,Math.min(0.92,Math.sqrt(goal/best.size)*(lossy?1.15:0.95)));
     if(it.W*scale<16||it.H*scale<16)return null;

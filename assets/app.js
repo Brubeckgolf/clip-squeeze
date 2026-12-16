@@ -4,7 +4,10 @@ const C=Object.assign({mode:'size',limits:[{mb:20,s:'Free'}],def:20,factor:0.94,
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('cs_'+C.key+'_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cs_'+C.key+'_'+k,JSON.stringify(v))}catch(e){}}};
 let MB=null;
-const mbReady=import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm').then(m=>(MB=m)).catch(()=>null);
+/* The video engine (~1 MB) loads only when someone is about to add a video, so the page itself opens fast on phones. */
+let mbP=null;
+const mbReady=()=>mbP||(mbP=import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/+esm').then(m=>(MB=m)).catch(()=>{mbP=null;return null}));
+['pointerdown','dragenter','keydown','focusin'].forEach(t=>addEventListener(t,()=>{mbReady()},{once:true,passive:true}));
 let dl=null;
 try{window.claude&&window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
 
@@ -107,7 +110,7 @@ async function probe(file,url,el){
   const m={dur:0,w:0,h:0,fps:30,audio:true};
   const v=el||document.createElement('video');if(!el){v.muted=true;v.preload='metadata';v.src=url}
   const elMeta=new Promise(r=>{v.onloadedmetadata=()=>r(true);v.onerror=()=>r(false)});
-  await Promise.race([mbReady,new Promise(r=>setTimeout(r,6000))]);
+  await Promise.race([mbReady(),new Promise(r=>setTimeout(r,8000))]);
   if(MB){
     try{
       const input=new MB.Input({formats:MB.ALL_FORMATS,source:new MB.BlobSource(file)});
